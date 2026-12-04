@@ -31,10 +31,10 @@
   /* ---------- Title screen ---------- */
   .hero{min-height:100vh;position:relative;display:flex;align-items:center;overflow:hidden;padding:80px 0 110px}
   .hero .wrap{width:100%;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:48px;align-items:center}
-  .hero h1{font-family:var(--head);font-weight:900;font-size:clamp(2.2rem,4.6vw,4.2rem);line-height:1.04;margin:26px 0 22px;max-width:16ch;letter-spacing:-.01em}
-  .hero h1 .hl{background:var(--ink);color:#fff;padding:0 .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .hero h1{font-family:var(--head);font-weight:900;font-size:clamp(2.1rem,4.3vw,4rem);line-height:1.2;margin:30px 0 30px;max-width:16ch;letter-spacing:-.01em}
+  .hero h1 .hl{background:var(--ink);color:#fff;padding:.02em .22em .06em;margin:0 .04em;line-height:1.36;box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .hero h1 .red{color:var(--red)}
-  .hero p.sub{font-size:clamp(1rem,1.5vw,1.2rem);max-width:46ch;color:#2a2a28;margin:0 0 36px}
+  .hero p.sub{font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.65;max-width:46ch;color:#2a2a28;margin:0 0 40px}
   .hero .actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
   .btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:14px 22px;border:2px solid var(--ink);border-radius:999px;transition:.2s}
   .btn.solid{background:var(--ink);color:#fff}
@@ -263,9 +263,6 @@
       <div class="shade"></div>
     </div>
     <div class="layer" data-layer="1">
-      <div class="layer__frame"><img src="img/open-letter.jpg" alt="" decoding="async"></div>
-    </div>
-    <div class="layer" data-layer="2">
       <div class="layer__frame panel">
         <div class="ptext">
           <div class="kicker red">What we're asking for</div>
@@ -290,10 +287,7 @@
         <p>mentioned climate change.</p>
       </div>
     </article>
-    <article class="step step--spacer" data-layer="1">
-      <div class="step__inner"><p class="sr-only">Dear CBC: connect the dots to climate. Student journalists across Canada are asking the CBC to give climate stories the context they need.</p></div>
-    </article>
-    <article class="step" data-layer="2">
+    <article class="step" data-layer="1">
       <div class="step__inner">
         <div class="num">02 — The campaign</div>
         <h2>Who’s behind the letter</h2>
@@ -352,7 +346,7 @@
     <!-- 3.3 map -->
     <section class="sec" aria-labelledby="map-h">
       <h3 id="map-h">Signatory map <span class="count" id="map-count"></span></h3>
-      <p class="note">Every student paper that has signed the letter. Scroll to zoom, select a paper or a pin to see where it has been published, or use Overview to see all of Canada.</p>
+      <p class="note">Every student paper that has signed the letter. Scroll to zoom, select a paper or a pin to see where it has been published, or use Overview to zoom back out to every paper.</p>
       <div class="mapgrid">
         <div>
           <div id="map" role="region" aria-label="Map of signing student newspapers"></div>
@@ -539,16 +533,16 @@ try {
     m.bindPopup(`<strong>${esc(p.paper)}</strong><br>${esc(p.uni)}<br><span class="pill ${p.status}" style="margin-top:6px">${esc(label(p))}</span>${p.url ? `<br><a href="${esc(p.url)}" target="_blank" rel="noopener">Read the letter ↗</a>` : ''}`);
     pts.push([p.lat, p.lng]); markers.push(m);
   });
-  const CANADA = [[41.7, -141.0], [83.1, -52.6]];
-  const overview = () => map.flyToBounds(CANADA, { padding: [10, 10], duration: .9 });
+  const START = L.latLngBounds(pts);                    // the extent the map opens with: all signing papers
+  const overview = () => map.flyToBounds(START, { padding: [50, 50], duration: .9 });
   const Overview = L.Control.extend({ options: { position: 'topright' }, onAdd() {
     const b = L.DomUtil.create('button', 'map-overview');
-    b.type = 'button'; b.innerHTML = '⤢ Overview: all of Canada'; b.title = 'Zoom out to see all of Canada';
+    b.type = 'button'; b.innerHTML = '⤢ Overview'; b.title = 'Zoom back out to see every signing paper';
     L.DomEvent.disableClickPropagation(b); b.addEventListener('click', () => { overview(); map.closePopup();
       document.querySelectorAll('#plist .row').forEach(x => x.classList.remove('active')); });
     return b; } });
   map.addControl(new Overview());
-  map.fitBounds(pts, { padding: [50, 50] });
+  map.fitBounds(START, { padding: [50, 50] });
   document.querySelectorAll('#plist .row').forEach(r => {
     const go = e => { if (e.target.tagName === 'A') return; const m = markers[+r.dataset.i];
       document.querySelectorAll('#plist .row').forEach(x => x.classList.remove('active')); r.classList.add('active');
