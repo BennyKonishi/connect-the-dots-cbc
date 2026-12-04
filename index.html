@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Journalists Call on the CBC to Connect the Dots in Climate Reporting</title>
+<meta name="description" content="A national open letter from student newspapers across Canada asking the CBC to connect extreme weather to fossil fuel-driven climate change.">
+<meta property="og:title" content="Student Journalists Call on the CBC to Connect the Dots in Climate Reporting">
+<meta property="og:description" content="Editors from 12 student papers at 8 universities have signed a national open letter to CBC News.">
+<meta property="og:image" content="img/open-letter.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+  :root{
+    --bg:#FCFEF9; --ink:#111111; --muted:#5b5b57; --red:#FF3131; --line:#e4e6df;
+    --card:#ffffff; --published:#FF3131; --signed:#111111; --coming:#b9bdb3;
+    --head:'Montserrat',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+  .kicker{display:flex;align-items:center;gap:16px;font-family:var(--head);font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+  .kicker::before{content:"";width:72px;height:2px;background:var(--ink)}
+  .kicker.red{color:var(--red)}
+
+  /* ---------- Title screen ---------- */
+  .hero{min-height:100vh;position:relative;display:flex;align-items:center;overflow:hidden;padding:80px 0 110px}
+  .hero .wrap{width:100%;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:48px;align-items:center}
+  .hero h1{font-family:var(--head);font-weight:900;font-size:clamp(2.2rem,4.6vw,4.2rem);line-height:1.04;margin:26px 0 22px;max-width:16ch;letter-spacing:-.01em}
+  .hero h1 .hl{background:var(--ink);color:#fff;padding:0 .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .hero h1 .red{color:var(--red)}
+  .hero p.sub{font-size:clamp(1rem,1.5vw,1.2rem);max-width:46ch;color:#2a2a28;margin:0 0 36px}
+  .hero .actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:14px 22px;border:2px solid var(--ink);border-radius:999px;transition:.2s}
+  .btn.solid{background:var(--ink);color:#fff}
+  .btn.solid:hover{background:var(--red);border-color:var(--red)}
+  .btn.ghost:hover{background:var(--ink);color:#fff}
+  .scrollcue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:.8rem;color:var(--muted);text-align:center;z-index:2}
+  .scrollcue span{display:block;margin:8px auto 0;width:2px;height:34px;background:var(--ink);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
+  @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+  /* dot motif echoing the campaign graphics */
+  .dots{position:relative;width:100%;max-width:340px;aspect-ratio:3/5;justify-self:center}
+  .dots i{position:absolute;background:var(--red);display:block}
+  .dots .c{width:31%;aspect-ratio:1;border-radius:50%;left:34.5%;top:40.7%}
+  .dots .t1,.dots .t2{width:30%;height:9%;left:35%;border-radius:999px 999px 0 0}
+  .dots .t1{top:0} .dots .t2{top:17%;height:10.5%}
+  .dots .b1,.dots .b2{width:30%;height:10.5%;left:35%;border-radius:0 0 999px 999px}
+  .dots .b1{top:62.5%} .dots .b2{top:89%;height:9%}
+  .dots .l{width:20%;height:18.5%;left:0;top:47%;border-radius:999px 0 0 999px;transform:translateY(-25%)}
+  .dots .r{width:20%;height:18.5%;right:0;top:47%;border-radius:0 999px 999px 0;transform:translateY(-25%)}
+
+  /* ---------- Scrollytelling (scroll-driven, rAF) ---------- */
+  .scrolly{position:relative;border-top:1px solid var(--line);--col:max(28px,calc((100vw - 1160px)/2 + 28px))}
+  .scrolly__stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;z-index:0;background:var(--bg)}
+  .layer{position:absolute;inset:0;opacity:var(--o,0);visibility:visible;will-change:opacity;pointer-events:none}
+  .layer[data-layer="0"]{--o:1}
+  .layer--photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.06 - .06 * var(--o,1)));will-change:transform}
+  .layer--photo .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,6,4,.92) 0%,rgba(10,6,4,.6) 42%,rgba(10,6,4,.12) 100%)}
+  .layer__frame{position:absolute;top:6vh;bottom:6vh;left:calc(var(--col) + 420px + 3vw);right:var(--col);transform:translateY(calc((1 - var(--o,0)) * 24px))}
+  .layer__frame img{width:100%;height:100%;object-fit:contain}
+  .scrolly__steps{position:relative;z-index:1;margin-top:-100vh;margin-top:-100svh}
+  .step{height:100vh;height:100svh;display:flex;align-items:center;padding:0 var(--col)}
+  .step--spacer{height:75vh;height:75svh}
+  .step__inner{width:420px;max-width:100%;opacity:var(--t,1);transform:translateY(calc(var(--y,0) * 1px));will-change:opacity,transform}
+  .step .num{font-family:var(--head);font-weight:900;color:var(--red);font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+  .step h2{font-family:var(--head);font-weight:900;font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.08;margin:0 0 18px;text-transform:uppercase}
+  .step p{font-size:1.12rem;margin:0;max-width:40ch}
+  .step .big{font-family:var(--head);font-weight:900;font-size:clamp(3rem,6vw,4.6rem);line-height:1;color:var(--red);display:block;margin:6px 0 8px}
+  .step--dark .num{color:#ff6b5e}
+  .step--dark h2,.step--dark p{color:#fff}
+  .step--dark .big{color:#ff4b3e}
+  .step .next{margin-top:28px;pointer-events:auto}
+
+  /* ---------- Dashboard ---------- */
+  .dash{padding:96px 0 40px;border-top:1px solid var(--line);background:#fff}
+  .dash h2.title{font-family:var(--head);font-weight:900;font-size:clamp(2rem,4vw,3rem);line-height:1.05;margin:18px 0 10px;text-transform:uppercase}
+  .dash .lead{color:var(--muted);margin:0 0 40px}
+  .dash h3{font-family:var(--head);font-weight:800;font-size:1.25rem;margin:0 0 6px}
+  .dash .sec{margin:64px 0 0}
+  .dash .sec>.note{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+  .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  @media (max-width:1100px){.tiles{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:520px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px 18px}
+  .tile .v{font-family:var(--head);font-weight:900;font-size:2.4rem;line-height:1}
+  .tile .v small{font-size:.9rem;font-weight:700;color:var(--muted);margin-left:4px}
+  .tile .k{margin-top:10px;font-size:.88rem;color:#333;font-weight:500}
+  .tile.status .v{font-size:1.25rem;color:var(--red);padding-top:10px}
+  .grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+  .card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:26px}
+  .asks{counter-reset:a;list-style:none;padding:0;margin:16px 0 22px}
+  .asks li{counter-increment:a;position:relative;padding-left:46px;margin-bottom:14px}
+  .asks li::before{content:counter(a);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-family:var(--head);font-weight:900;display:grid;place-items:center;font-size:.9rem}
+  .addressees{columns:1;font-size:.9rem;margin:10px 0 0;padding-left:18px;color:#333}
+  .addressees li{margin-bottom:4px}
+  .map-overview{font-family:var(--head);font-weight:800;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .map-overview:hover{background:var(--red)}
+  #map{height:560px;border-radius:14px;border:1px solid var(--line);z-index:0}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;margin:12px 0 0;color:#333}
+  .legend b{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  table.papers{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:18px}
+  table.papers th{text-align:left;font-family:var(--head);font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--ink);padding:10px 8px}
+  table.papers td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+  .pill{display:inline-block;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .pill.Published{background:#ffe3e1;color:#b3110c}
+  .pill.Signed{background:#ececea;color:#111}
+  .pill.Coming{background:#f3f3ee;color:#6c6f66;border:1px dashed #b9bdb3}
+  .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .link{display:block;text-decoration:none;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;transition:.2s}
+  .link:hover{border-color:var(--ink);transform:translateY(-2px)}
+  .link .t{font-weight:600;line-height:1.35}
+  .link .s{font-size:.82rem;color:var(--muted);margin-top:6px}
+  .link.feature{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;padding:0;overflow:hidden}
+  .link.feature img{width:100%;display:block}
+  .link.feature div{padding:18px 18px 18px 0}
+  .link.pending{opacity:.6;pointer-events:none}
+  .funnel{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .bar{display:flex;align-items:center;gap:14px}
+  .bar .fill{height:38px;border-radius:8px;background:var(--ink);display:flex;align-items:center;justify-content:flex-end;padding:0 12px;color:#fff;font-family:var(--head);font-weight:900;min-width:52px}
+  .bar:nth-child(2) .fill{background:#4a4a47}
+  .bar:nth-child(3) .fill{background:var(--red)}
+  .bar .lab{font-size:.9rem;color:#333}
+  .timeline{list-style:none;margin:16px 0 0;padding:0 0 0 22px;border-left:2px solid var(--ink)}
+  .timeline li{position:relative;margin:0 0 18px}
+  .timeline li::before{content:"";position:absolute;left:-29px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+  .timeline li.done::before{background:var(--ink)}
+  .timeline li.next::before{border-color:var(--red)}
+  .timeline .d{font-family:var(--head);font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+  .stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .stats3 .tile .v{color:var(--red)}
+  .tracker{width:100%;border-collapse:collapse;margin-top:14px;font-size:.92rem}
+  .tracker td{padding:10px 8px;border-bottom:1px solid var(--line)}
+  .tracker td:first-child{font-weight:600;width:45%}
+  footer{background:var(--ink);color:#e9e9e4;padding:56px 0;margin-top:80px;font-size:.92rem}
+  footer .cols{display:grid;grid-template-columns:2fr 1fr;gap:30px}
+  footer h4{font-family:var(--head);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;color:#fff;margin:0 0 10px}
+  footer a{color:#fff}
+  footer .small{color:#a9aaa3;font-size:.8rem;margin-top:24px}
+
+  /* designed asks panel */
+  .layer__frame.panel{display:grid;grid-template-columns:1fr 30%;align-items:center;gap:3vw}
+  .panel .ph{font-family:var(--head);font-weight:900;text-transform:uppercase;font-size:clamp(1.8rem,3.6vw,3.4rem);line-height:1;margin:2.2vh 0 3.5vh;max-width:9ch}
+  .panel .ph span{color:var(--red)}
+  .pasks{list-style:none;counter-reset:q;margin:0;padding:0;display:grid;gap:2vh}
+  .pasks li{counter-increment:q;background:#fff;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.09);padding:2.2vh 1.6vw 2.2vh 4.2vw;position:relative;font-size:clamp(.95rem,1.2vw,1.12rem);transform:rotate(-.6deg)}
+  .pasks li:nth-child(2){transform:rotate(.5deg)}
+  .pasks li::before{content:counter(q);position:absolute;left:1.2vw;top:2.2vh;width:2.1vw;min-width:28px;aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;font-family:var(--head);font-weight:900;display:grid;place-items:center;font-size:.9rem}
+  .pasks b{display:block;font-family:var(--head);font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:.78rem;color:var(--red);margin-bottom:4px}
+  .pasks li span.hl{background:#ffd6d3}
+  .panel .pdots{max-width:none;width:100%}
+  .who{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:14px;max-width:44ch}
+  .who li{border-left:3px solid var(--red);padding-left:14px;font-size:1rem}
+  .who b{display:block;font-family:var(--head);font-weight:800;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .goal{font-size:1.05rem;max-width:42ch}
+  /* top nav */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(252,254,249,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform .3s}
+  .nav.show{transform:none}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+  .nav .brand{font-family:var(--head);font-weight:900;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;font-size:.95rem}
+  .nav .brand span{color:var(--red)}
+  .nav .links-n{display:flex;gap:22px;align-items:center;font-size:.88rem;font-weight:600}
+  .nav .links-n a{text-decoration:none}
+  .nav .links-n a:hover{color:var(--red)}
+  .nav .btn{padding:8px 16px;font-size:.75rem}
+  /* scene 1: full-bleed photo */
+  /* status banner */
+  .statusbar{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:16px 22px;margin:0 0 14px;font-size:.95rem}
+  .statusbar .dot{width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block;margin-right:8px;animation:pulse 1.8s infinite}
+  .statusbar strong{font-family:var(--head);font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.8rem;color:#bdbdb6;margin-right:6px}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,49,49,.6)}70%{box-shadow:0 0 0 10px rgba(255,49,49,0)}100%{box-shadow:0 0 0 0 rgba(255,49,49,0)}}
+  /* map + list side by side */
+  .mapgrid{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:stretch}
+  .plist{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:560px;background:#fff}
+  .plist .row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+  .plist .row:hover,.plist .row.active{background:var(--bg)}
+  .plist .row .n{font-weight:600}
+  .plist .row .u{grid-column:1;font-size:.82rem;color:var(--muted)}
+  .plist .row .pill{grid-row:1/span 2;grid-column:2;align-self:center}
+  .plist .row a{font-size:.82rem;color:var(--red);font-weight:600;text-decoration:none}
+  .plist .row a:hover{text-decoration:underline}
+  .plist .group{position:sticky;top:0;background:#fff;font-family:var(--head);font-weight:800;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:12px 16px 8px;border-bottom:2px solid var(--ink);z-index:1}
+  .sec h3 .count{color:var(--red)}
+  .divider{height:1px;background:var(--line);margin:64px 0 0}
+  @media (max-width: 860px){
+    .mapgrid{grid-template-columns:1fr}
+    .plist{max-height:none}
+    .nav .links-n a:not(.btn){display:none}
+    .nav .brand{white-space:nowrap;font-size:.85rem}
+    .nav .btn{white-space:nowrap;padding:7px 12px;font-size:.68rem}
+
+    .hero .wrap{grid-template-columns:1fr;gap:0}
+    .hero .dots{display:none}
+    .scrolly__stage{top:58px;height:56vh;height:56svh;border-bottom:1px solid var(--line)}
+    .layer--photo .shade{background:linear-gradient(180deg,rgba(10,6,4,.05),rgba(10,6,4,.35))}
+    .layer__frame{top:14px;bottom:14px;left:16px;right:16px}
+    .layer__frame.panel{grid-template-columns:1fr;align-content:center;align-items:start}
+    .panel .pdots{display:none}
+    .panel .kicker{font-size:.68rem}
+    .panel .kicker::before{width:40px}
+    .panel .ph{font-size:1.35rem;margin:6px 0 12px;max-width:none}
+    .pasks{gap:10px}
+    .pasks li{padding:10px 12px 10px 48px;font-size:.86rem;line-height:1.4}
+    .pasks li::before{left:12px;top:11px;width:26px;min-width:26px;font-size:.8rem}
+    .pasks b{font-size:.68rem;margin-bottom:2px}
+    .scrolly__steps{margin-top:-56vh;margin-top:-56svh}
+    .step{height:auto;min-height:100vh;min-height:100svh;align-items:flex-start;padding:calc(56vh + 70px) 18px 8vh;padding-top:calc(56svh + 70px)}
+    .step--spacer{min-height:70vh;min-height:70svh}
+    .step__inner{width:100%;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+    .step--spacer .step__inner{background:none;border:0;box-shadow:none;padding:0}
+    .step--dark h2,.step--dark p{color:var(--ink)}
+    .step--dark .num{color:var(--red)}
+    .step--dark .big{color:var(--red)}
+    .grid2{grid-template-columns:1fr}
+    .link.feature{grid-column:span 1;grid-template-columns:1fr}
+    .link.feature div{padding:0 18px 18px}
+    .stats3{grid-template-columns:1fr}
+    footer .cols{grid-template-columns:1fr}
+    #map{height:420px}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<nav class="nav" id="nav" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="#top">Connect the <span>Dots</span></a>
+    <div class="links-n">
+      <a href="#story">Story</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#map-h">Map</a>
+      <a class="btn solid" id="nav-letter" target="_blank" rel="noopener">Read the letter</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ 1. TITLE SCREEN ============ -->
+<header class="hero" id="top">
+  <div class="wrap">
+   <div class="hero-text">
+    <div class="kicker">An open letter to the CBC</div>
+    <h1>Student Journalists Call on the <span class="red">CBC</span> to <span class="hl">Connect the Dots</span> in Climate Reporting</h1>
+    <p class="sub">A national open letter from student newspapers across Canada, organized by University of Toronto students with Dr. Tara Mahoney (SFU).</p>
+    <div class="actions">
+      <a class="btn solid" href="#story">Read the story ↓</a>
+      <a class="btn ghost" href="#dashboard">Jump to the dashboard</a>
+    </div>
+   </div>
+   <div class="dots" aria-hidden="true"><i class="t1"></i><i class="t2"></i><i class="l"></i><i class="c"></i><i class="r"></i><i class="b1"></i><i class="b2"></i></div>
+  </div>
+  <div class="scrollcue">Scroll to read the story<span></span></div>
+</header>
+
+<!-- ============ 2. SCROLLYTELLING ============ -->
+<section class="scrolly" id="story" aria-label="The campaign story">
+  <div class="scrolly__stage" aria-hidden="true">
+    <div class="layer layer--photo" data-layer="0">
+      <img src="img/scene1.jpg" alt="" decoding="async" fetchpriority="high">
+      <div class="shade"></div>
+    </div>
+    <div class="layer" data-layer="1">
+      <div class="layer__frame"><img src="img/open-letter.jpg" alt="" decoding="async"></div>
+    </div>
+    <div class="layer" data-layer="2">
+      <div class="layer__frame panel">
+        <div class="ptext">
+          <div class="kicker red">What we're asking for</div>
+          <div class="ph">Two asks of the <span>CBC</span></div>
+          <ol class="pasks">
+            <li><b>For accountability</b>Link every extreme-weather story to fossil fuel-driven climate change.</li>
+            <li><b>For consistency</b>Ask politicians the climate question at every relevant opportunity.</li>
+          </ol>
+        </div>
+        <div class="dots pdots"><i class="t1"></i><i class="t2"></i><i class="l"></i><i class="c"></i><i class="r"></i><i class="b1"></i><i class="b2"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrolly__steps">
+    <article class="step step--dark" data-layer="0">
+      <div class="step__inner">
+        <div class="num">01 — The problem</div>
+        <h2>The CBC reports extreme weather without its cause.</h2>
+        <p>Of 3,680 national news stories about wildfires in July 2026, only</p>
+        <span class="big">170</span>
+        <p>mentioned climate change.</p>
+      </div>
+    </article>
+    <article class="step step--spacer" data-layer="1">
+      <div class="step__inner"><p class="sr-only">Dear CBC: connect the dots to climate. Student journalists across Canada are asking the CBC to give climate stories the context they need.</p></div>
+    </article>
+    <article class="step" data-layer="2">
+      <div class="step__inner">
+        <div class="num">02 — The campaign</div>
+        <h2>Who’s behind the letter</h2>
+        <ul class="who">
+          <li><b>Student journalists</b>Editors from 12 student papers at 8 universities across Canada.</li>
+          <li><b>Organizers</b>Esme Finley, Vivienne Ponsford and Benny Konishi, University of Toronto Anthropology.</li>
+          <li><b>Community partner</b>Dr. Tara Mahoney, SFU Community-Engaged Research Initiative, co-author of <em>A Quiet Alarm</em>.</li>
+        </ul>
+        <p class="goal"><b>The goal:</b> a response from the CBC, and climate context as standard practice in its reporting.</p>
+        <a class="btn solid next" href="#dashboard">Explore the campaign ↓</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 3. DASHBOARD ============ -->
+<main class="dash" id="dashboard">
+  <div class="wrap">
+    <div class="kicker red">Campaign dashboard</div>
+    <h2 class="title">Where the campaign stands</h2>
+    <p class="lead">Last updated <span data-bind="updated"></span>.</p>
+
+    <!-- 3.1 tiles -->
+    <section aria-label="Campaign at a glance">
+      <div class="statusbar" id="statusbar"></div>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <!-- 3.2 open letter -->
+    <section class="sec grid2" aria-labelledby="letter-h">
+      <div class="card">
+        <h3 id="letter-h">The open letter</h3>
+        <p>Student editors and reporters across Canada wrote to CBC News leadership to express concern that the CBC’s coverage of extreme weather too often omits the well-documented role of fossil fuel-driven climate change. The letter makes two asks:</p>
+        <ol class="asks">
+          <li><strong>For accountability:</strong> all coverage of extreme weather should include a direct reference to the fact that fossil fuel-driven climate change is making the situation worse.</li>
+          <li><strong>For consistency:</strong> reporters should ask politicians climate questions at every relevant opportunity, connecting climate accountability to housing, health care, jobs, affordability and public safety.</li>
+        </ol>
+        <a class="btn solid" id="letter-link" target="_blank" rel="noopener">Read the open letter ↗</a>
+      </div>
+      <div class="card">
+        <h3>Addressed to</h3>
+        <ul class="addressees">
+          <li>Brodie Fenlon, General Manager and Editor-in-Chief, CBC News</li>
+          <li>Basem Boshra, Senior Director, Journalistic Standards and Public Trust, CBC News</li>
+          <li>Andree Lau, Head of Live and Daily News, CBC News</li>
+          <li>Tracy Seeley, Head of Assignment, Newsgathering and Story Development, CBC News</li>
+          <li>Seema Patel, Head of Current Affairs and Investigative Journalism, CBC News</li>
+          <li>Marie-Philippe Bouchard, President and CEO, CBC/Radio-Canada</li>
+          <li>Michael Gruzuk, Head of Audience Growth, CBC News</li>
+          <li>Maxime Bertrand, CBC English Services Ombud</li>
+          <li>Michael Goldbloom, Chair, CBC/Radio-Canada Board of Directors</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3.3 map -->
+    <section class="sec" aria-labelledby="map-h">
+      <h3 id="map-h">Signatory map <span class="count" id="map-count"></span></h3>
+      <p class="note">Every student paper that has signed the letter. Scroll to zoom, select a paper or a pin to see where it has been published, or use Overview to see all of Canada.</p>
+      <div class="mapgrid">
+        <div>
+          <div id="map" role="region" aria-label="Map of signing student newspapers"></div>
+          <div class="legend"><span><b style="background:var(--published)"></b>Published</span><span><b style="background:var(--signed)"></b>Signed</span><span><b style="background:var(--coming)"></b>Publishing soon</span></div>
+        </div>
+        <div class="plist" id="plist"></div>
+      </div>
+    </section>
+
+    <!-- 3.5 other data -->
+    <section class="sec grid2" aria-label="Outreach and timeline">
+      <div>
+        <h3>From outreach to publication</h3>
+        <p class="note">Student papers contacted, signed and published.</p>
+        <div class="funnel" id="funnel"></div>
+      </div>
+      <div>
+        <h3>Campaign timeline</h3>
+        <ul class="timeline" id="timeline"></ul>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="research-h">
+      <h3 id="research-h">The research behind the asks</h3>
+      <p class="note">Findings from <em>A Quiet Alarm</em> (2023), which monitored CBC’s flagship TV and radio news for two weeks.</p>
+      <div class="stats3">
+        <div class="tile"><div class="v">48%</div><div class="k">of monitored broadcasts included even one climate story.</div></div>
+        <div class="tile"><div class="v">78%</div><div class="k">of extreme-weather stories failed to mention that climate change makes these events worse.</div></div>
+        <div class="tile"><div class="v">9%</div><div class="k">of climate stories mentioned the burning of fossil fuels as the main cause.</div></div>
+      </div>
+    </section>
+
+    <section class="sec grid2" aria-label="Media coverage and sharing">
+      <div>
+        <h3>In the media</h3>
+        <ul class="timeline" id="media"></ul>
+      </div>
+      <div class="card">
+        <h3>Help the letter travel</h3>
+        <p>Share the campaign, or invite your student paper to sign on.</p>
+        <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <a class="btn solid" id="share-li" target="_blank" rel="noopener">Share on LinkedIn</a>
+          <button class="btn ghost" id="copy-link" type="button" style="background:none;cursor:pointer">Copy link</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.4 links -->
+    <section class="sec" aria-labelledby="links-h">
+      <h3 id="links-h">Relevant links</h3>
+      <p class="note">The research and campaigns this letter builds on.</p>
+      <div class="links" id="links"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <h4>Organized by</h4>
+      <p>Esme Finley, Vivienne Ponsford and Benny Konishi, Student Researchers, University of Toronto Department of Anthropology, with Dr. Tara Mahoney, Simon Fraser University Community-Engaged Research Initiative (CERi).</p>
+      <p>Thank you to every student editor and reporter who signed and published the letter.</p>
+    </div>
+    <div>
+      <h4>Get involved</h4>
+      <p id="contact">Student papers that would like to sign on can reach the organizers through the open letter.</p>
+    </div>
+  </div>
+  <div class="wrap small">Dashboard last updated <span data-bind="updated"></span>. Campaign figures from the organizers’ records.</div>
+</footer>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+/* =====================================================================
+   CAMPAIGN DATA — update this block to refresh the dashboard.
+   ===================================================================== */
+const DATA = {
+  updated: "December 4, 2026",
+  letterUrl: "https://docs.google.com/document/d/1LuKQg-jqHnIbkQKPtc4p73Cju110sK0ajSL1W7URqxE/view",
+  contactEmail: "benny.konishi@mail.utoronto.ca",              // e.g. "connectthedots@example.com" — leave "" to hide
+  mapKey: "cb1_3hnd_2_a16f81a8545d6d7652b77c70",                    // free CARTO basemap key from carto.com/basemaps/apikey — paste it between the quotes
+  status: [
+    ["CBC response", "Awaiting reply"],
+    ["Letter first published", "November 30, 2026"]
+  ],
+  tiles: [
+    { v: 41, k: "Student papers contacted" },
+    { v: 11, k: "Independent outlets contacted" },
+    { v: 12, k: "Student papers signed" },
+    { v: 8,  k: "Universities represented" },
+    { v: 32, k: "Individual student signatories" },
+    { v: 6,  small: "+1 soon", k: "Papers published" }
+  ],
+  // status: "Published" | "Signed" | "Coming"
+  papers: [
+    { paper:"The Strand", uni:"University of Toronto", city:"Toronto, ON", status:"Published", lat:43.6670, lng:-79.3915, url:"https://thestrand.ca/student-journalists-call-the-cbc-to-connect-the-dots-in-climate-reporting/" },
+    { paper:"The Innis Herald", uni:"University of Toronto", city:"Toronto, ON", status:"Signed", lat:43.6655, lng:-79.3995 },
+    { paper:"Acta Victoriana", uni:"University of Toronto", city:"Toronto, ON", status:"Signed", lat:43.6685, lng:-79.3940 },
+    { paper:"The Medium", uni:"University of Toronto Mississauga", city:"Mississauga, ON", status:"Signed", lat:43.5483, lng:-79.6627 },
+    { paper:"Excalibur", uni:"York University", city:"Toronto, ON", status:"Published", lat:43.7735, lng:-79.5019, url:"https://www.excal.on.ca/opinion/2026/11/30/student-journalists-call-the-cbc-to-connect-the-dots-in-climate-reporting/" },
+    { paper:"The Imprint", uni:"University of Waterloo", city:"Waterloo, ON", status:"Published", lat:43.4723, lng:-80.5449, url:"https://uwimprint.ca/open-letter-on-climate-reporting-to-the-cbc/" },
+    { paper:"The McGill Tribune", uni:"McGill University", city:"Montréal, QC", status:"Published", note:"print", lat:45.5055, lng:-73.5795, url:"https://issuu.com/mcgill_tribune/docs/the_tribune_volume_46_issue_12_fall_2026_special" },
+    { paper:"The McGill Daily", uni:"McGill University", city:"Montréal, QC", status:"Published", lat:45.5038, lng:-73.5745, url:"https://www.mcgilldaily.com/2026/11/student-journalists-call-the-cbc-to-connect-the-dots-in-climate-reporting/" },
+    { paper:"The Link", uni:"Concordia University", city:"Montréal, QC", status:"Signed", lat:45.4972, lng:-73.5790 },
+    { paper:"The Martlet", uni:"University of Victoria", city:"Victoria, BC", status:"Published", lat:48.4634, lng:-123.3117, url:"https://martlet.ca/letter-student-journalists-call-the-cbc-to-connect-the-dots-in-climate-reporting/" },
+    { paper:"The Cascade", uni:"University of the Fraser Valley", city:"Abbotsford, BC", status:"Signed", lat:49.0287, lng:-122.2850 },
+    { paper:"Capilano Courier", uni:"Capilano University", city:"North Vancouver, BC", status:"Coming", note:"January 2027", lat:49.3180, lng:-123.0230 }
+  ],
+  funnel: [
+    { v: 41, k: "student papers contacted" },
+    { v: 12, k: "signed the letter" },
+    { v: 6,  k: "published so far" }
+  ],
+  timeline: [
+    { d:"Sept 1", t:"First meeting with community partner Dr. Tara Mahoney", s:"done" },
+    { d:"Oct 7",  t:"Campaign becomes an open letter from student journalists", s:"done" },
+    { d:"Nov 9",  t:"National outreach to student papers across Canada", s:"done" },
+    { d:"Nov 30", t:"Coordinated publication begins, near the peak of the super El Niño", s:"done" },
+    { d:"Dec",    t:"Follow-up with CBC News leadership", s:"next" },
+    { d:"Jan 2027", t:"Capilano Courier publishes; campaign interview", s:"" }
+  ],
+  media: [
+    { d:"Coming soon", t:"The Energy Mix — story on the campaign", url:"" },
+    { d:"Jan 2027", t:"Interview with the organizers", url:"" }
+  ],
+  links: [
+    { t:"A Quiet Alarm: A Review of CBC’s Climate Reporting", s:"Hamilton-Evans & Mahoney, SFU CERi & Climate Emergency Unit, 2023", url:"https://www.sfu.ca/ceri/publications1/Research-reports/quiet-alarm.html", img:"img/quiet-alarm.jpg" },
+    { t:"What Canada’s Wildfire Media Coverage Is Missing: Climate Change", s:"Re.Climate, 2026 — source of the 3,680 / 170 figure", url:"https://reclimate.ca/what-canadas-wildfire-media-coverage-is-missing-climate-change/" },
+    { t:"What Do Canadians Really Think About Climate Change?", s:"Re.Climate public opinion summary, 2026", url:"https://reclimate.ca/wp-content/uploads/Re.Climate-Report-Public-Opinion-Summary-2026-r1.pdf" },
+    { t:"Tell the CBC: Connect the Dots (#ConnectTheDots)", s:"Tara Mahoney’s letter-writing campaign", url:"https://win.newmode.net/connectthedots" },
+    { t:"Canada is burning. Why won’t CBC tell us why?", s:"Tara Mahoney, Ricochet, 2026", url:"https://ricochet.media/media/canada-is-burning-why-wont-cbc-tell-us-why/" },
+    { t:"CBC Journalistic Standards and Practices", s:"CBC/Radio-Canada", url:"https://cbc.radio-canada.ca/en/vision/governance/journalistic-standards-and-practices" },
+    { t:"CBC Ombudsman", s:"CBC/Radio-Canada", url:"https://cbc.radio-canada.ca/en/ombudsman/contact" },
+    { t:"The Energy Mix: story on the campaign", s:"Link coming soon", url:"" }
+  ]
+};
+
+/* ---------------- render ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.querySelectorAll('[data-bind="updated"]').forEach(e => e.textContent = DATA.updated);
+$('#letter-link').href = DATA.letterUrl; $('#nav-letter').href = DATA.letterUrl;
+$('#statusbar').innerHTML = DATA.status.map((r,i) => `<span>${i===0?'<i class="dot"></i>':''}<strong>${esc(r[0])}</strong>${esc(r[1])}</span>`).join('');
+if (DATA.contactEmail) $('#contact').innerHTML = `Student papers that would like to sign on can email <a href="mailto:${esc(DATA.contactEmail)}">${esc(DATA.contactEmail)}</a>.`;
+
+$('#tiles').innerHTML = DATA.tiles.map(t => t.status
+  ? `<div class="tile status"><div class="v">${esc(t.status)}</div><div class="k">${esc(t.k)}</div></div>`
+  : `<div class="tile"><div class="v"><span class="cnt" data-to="${t.v}">${t.v}</span>${t.small ? `<small>${esc(t.small)}</small>` : ''}</div><div class="k">${esc(t.k)}</div></div>`).join('');
+
+const label = p => p.status === 'Coming' ? `Publishing ${p.note || 'soon'}` : p.status + (p.note ? ` (${p.note})` : '');
+const order = {Published:0, Signed:1, Coming:2};
+const sorted = [...DATA.papers].sort((a,b) => order[a.status]-order[b.status] || a.paper.localeCompare(b.paper));
+const groups = {Published:'Published', Signed:'Signed', Coming:'Publishing soon'};
+let html = '', last = '';
+sorted.forEach((p, idx) => {
+  if (p.status !== last) { html += `<div class="group">${groups[p.status]}</div>`; last = p.status; }
+  html += `<div class="row" data-i="${DATA.papers.indexOf(p)}" tabindex="0"><span class="n">${esc(p.paper)}</span><span class="pill ${p.status}">${esc(label(p))}</span><span class="u">${esc(p.uni)} · ${esc(p.city)}${p.url ? ` · <a href="${esc(p.url)}" target="_blank" rel="noopener">Read ↗</a>` : ''}</span></div>`;
+});
+$('#plist').innerHTML = html;
+$('#map-count').textContent = `(${DATA.papers.length} papers)`;
+
+const max = DATA.funnel[0].v;
+$('#funnel').innerHTML = DATA.funnel.map(f =>
+  `<div class="bar"><div class="fill" style="width:${Math.max(14, f.v/max*72)}%">${f.v}</div><div class="lab">${esc(f.k)}</div></div>`).join('');
+
+$('#timeline').innerHTML = DATA.timeline.map(i => `<li class="${i.s}"><div class="d">${esc(i.d)}</div>${esc(i.t)}</li>`).join('');
+$('#media').innerHTML = DATA.media.map(m => `<li class="${m.url ? 'done' : 'next'}"><div class="d">${esc(m.d)}</div>${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.t)} ↗</a>` : esc(m.t)}</li>`).join('');
+
+$('#links').innerHTML = DATA.links.map(l => l.img
+  ? `<a class="link feature" href="${esc(l.url)}" target="_blank" rel="noopener"><img src="${esc(l.img)}" alt="Cover of the Quiet Alarm report"><div><div class="t">${esc(l.t)} ↗</div><div class="s">${esc(l.s)}</div></div></a>`
+  : `<a class="link${l.url ? '' : ' pending'}" ${l.url ? `href="${esc(l.url)}" target="_blank" rel="noopener"` : ''}><div class="t">${esc(l.t)}${l.url ? ' ↗' : ''}</div><div class="s">${esc(l.s)}</div></a>`).join('');
+
+/* ---------------- map ---------------- */
+try {
+  const map = L.map('map', { scrollWheelZoom: true, zoomSnap: 0.25, wheelPxPerZoomLevel: 90 }).setView([56, -96], 3.5);
+  L.tileLayer('https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=' + encodeURIComponent(DATA.mapKey), {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>',
+    maxNativeZoom: 18, maxZoom: 20
+  }).addTo(map);
+  const colour = { Published:'#FF3131', Signed:'#111111', Coming:'#b9bdb3' };
+  const pts = [], markers = [];
+  DATA.papers.forEach(p => {
+    const m = L.circleMarker([p.lat, p.lng], { radius: 9, color:'#fff', weight:2, fillColor: colour[p.status], fillOpacity: 1 }).addTo(map);
+    m.bindPopup(`<strong>${esc(p.paper)}</strong><br>${esc(p.uni)}<br><span class="pill ${p.status}" style="margin-top:6px">${esc(label(p))}</span>${p.url ? `<br><a href="${esc(p.url)}" target="_blank" rel="noopener">Read the letter ↗</a>` : ''}`);
+    pts.push([p.lat, p.lng]); markers.push(m);
+  });
+  const CANADA = [[41.7, -141.0], [83.1, -52.6]];
+  const overview = () => map.flyToBounds(CANADA, { padding: [10, 10], duration: .9 });
+  const Overview = L.Control.extend({ options: { position: 'topright' }, onAdd() {
+    const b = L.DomUtil.create('button', 'map-overview');
+    b.type = 'button'; b.innerHTML = '⤢ Overview: all of Canada'; b.title = 'Zoom out to see all of Canada';
+    L.DomEvent.disableClickPropagation(b); b.addEventListener('click', () => { overview(); map.closePopup();
+      document.querySelectorAll('#plist .row').forEach(x => x.classList.remove('active')); });
+    return b; } });
+  map.addControl(new Overview());
+  map.fitBounds(pts, { padding: [50, 50] });
+  document.querySelectorAll('#plist .row').forEach(r => {
+    const go = e => { if (e.target.tagName === 'A') return; const m = markers[+r.dataset.i];
+      document.querySelectorAll('#plist .row').forEach(x => x.classList.remove('active')); r.classList.add('active');
+      map.flyTo(m.getLatLng(), 11, { duration: .8 }); m.openPopup(); };
+    r.addEventListener('click', go); r.addEventListener('keydown', e => { if (e.key === 'Enter') go(e); });
+  });
+} catch (e) { $('#map').innerHTML = '<p style="padding:20px">Map could not load.</p>'; }
+
+/* ---------------- share ---------------- */
+const here = location.href.split('#')[0];
+$('#share-li').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(here);
+$('#copy-link').addEventListener('click', async e => { try { await navigator.clipboard.writeText(here); e.target.textContent = 'Link copied'; } catch (_) { e.target.textContent = here; } });
+
+/* ---------------- nav ---------------- */
+const nav = $('#nav');
+new IntersectionObserver(([e]) => nav.classList.toggle('show', !e.isIntersecting), { threshold: 0.1 }).observe($('#top'));
+
+/* ---------------- count-up tiles ---------------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+new IntersectionObserver((es, o) => es.forEach(e => { if (!e.isIntersecting) return; o.disconnect();
+  if (reduce) return;
+  document.querySelectorAll('.cnt').forEach(c => { const to = +c.dataset.to, t0 = performance.now();
+    const tick = t => { const k = Math.min(1, (t - t0) / 900); c.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); });
+}), { threshold: 0.4 }).observe($('#tiles'));
+
+/* ---------------- scrollytelling: scroll-driven, one rAF per frame ---------------- */
+(() => {
+  const steps  = [...document.querySelectorAll('.scrolly__steps .step')];
+  const layers = [...document.querySelectorAll('.scrolly__stage .layer')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let ticking = false;
+
+  function frame() {
+    ticking = false;
+    const vh = window.innerHeight;
+    const mobile = window.innerWidth <= 860;
+    const ref = vh * (mobile ? 0.72 : 0.5);              // the "reading line"
+    const centers = steps.map(s => { const r = s.getBoundingClientRect(); return { c: r.top + r.height / 2, h: r.height }; });
+
+    // continuous position p along the steps (0 … n-1), crossfading in the middle 40% between steps
+    let p = 0;
+    if (ref >= centers[centers.length - 1].c) p = centers.length - 1;
+    else if (ref > centers[0].c) {
+      for (let i = 0; i < centers.length - 1; i++) {
+        if (ref <= centers[i + 1].c) { const f = (ref - centers[i].c) / (centers[i + 1].c - centers[i].c); p = i + (reduce ? (f > .5 ? 1 : 0) : smooth(.3, .7, f)); break; }
+      }
+    }
+    layers.forEach((l, k) => l.style.setProperty('--o', Math.max(0, 1 - Math.abs(p - k)).toFixed(3)));
+
+    // each step's text fades and drifts with its own distance from the reading line
+    steps.forEach((s, i) => {
+      const d = (centers[i].c - ref) / Math.max(1, Math.min(centers[i].h, vh));
+      const edge = (i === 0 && d > 0) || (i === steps.length - 1 && d < 0);   // first step arrives with the section; last leaves with it
+      const t = reduce || edge ? 1 : 1 - smooth(.22, .48, Math.abs(d));
+      s.style.setProperty('--t', t.toFixed(3));
+      s.style.setProperty('--y', reduce || edge ? 0 : (d * 50).toFixed(1));
+    });
+  }
+  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', request, { passive: true });
+  addEventListener('resize', request);
+  addEventListener('load', request);
+  frame();
+})();
+</script>
+</body>
+</html>
